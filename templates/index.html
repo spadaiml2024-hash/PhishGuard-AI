@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard AI | Security Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #080f1e;
+            color: #f8fafc;
+            padding: 35px 18px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            font-size: 36px;
+            font-weight: bold;
+            color: #38bdf8;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 15px;
+        }
+
+        .scanner {
+            background: #142238;
+            padding: 35px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #263b55;
+        }
+
+        .scanner h2 {
+            margin-bottom: 12px;
+        }
+
+        .scanner p {
+            color: #94a3b8;
+            margin-bottom: 22px;
+        }
+
+        input {
+            width: 75%;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #080f1e;
+            color: white;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 15px 25px;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            margin: 10px;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: #142238;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #263b55;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card p {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .blue { color: #38bdf8; }
+        .red { color: #f87171; }
+        .green { color: #4ade80; }
+
+        .result {
+            margin-top: 25px;
+            padding: 22px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .phishing {
+            background: #451a1a;
+            border: 1px solid #ef4444;
+            color: #fecaca;
+        }
+
+        .legitimate {
+            background: #123524;
+            border: 1px solid #22c55e;
+            color: #bbf7d0;
+        }
+
+        .confidence {
+            margin-top: 12px;
+            font-size: 16px;
+        }
+
+        .history {
+            background: #142238;
+            padding: 25px;
+            border-radius: 14px;
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        .history h2 {
+            margin-bottom: 18px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-wrap: anywhere;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #334155;
+            text-align: left;
+        }
+
+        th {
+            color: #38bdf8;
+        }
+
+        td {
+            color: #e2e8f0;
+        }
+
+        .clear-btn {
+            background: #dc2626;
+        }
+
+        .clear-btn:hover {
+            background: #b91c1c;
+        }
+
+        .empty {
+            color: #94a3b8;
+            text-align: center;
+            padding: 20px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 35px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        @media(max-width: 650px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            input {
+                width: 100%;
+            }
+
+            .scanner {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div class="logo">🛡 PhishGuard AI</div>
+        <p class="subtitle">
+            Intelligent Phishing URL Detection Using Machine Learning
+        </p>
+    </header>
+
+    <!-- URL Scanner -->
+    <section class="scanner">
+        <h2>Website Security Scanner</h2>
+        <p>Enter a website URL to analyze its phishing risk.</p>
+
+        <form method="POST">
+            <input
+                type="text"
+                name="url"
+                placeholder="https://example.com"
+                required
+            >
+            <br>
+            <button type="submit">Scan URL →</button>
+        </form>
+    </section>
+
+    <!-- Dashboard Statistics -->
+    <section class="stats">
+
+        <div class="stat-card">
+            <h3>Total Scans</h3>
+            <p class="blue">{{ history|length }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Phishing Detected</h3>
+            <p class="red">
+                {{ history|selectattr('result', 'equalto', 'Phishing URL')|list|length }}
+            </p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Legitimate Detected</h3>
+            <p class="green">
+                {{ history|selectattr('result', 'equalto', 'Legitimate URL')|list|length }}
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Error -->
+    {% if error %}
+    <div class="result phishing">
+        <h2>{{ error }}</h2>
+    </div>
+    {% endif %}
+
+    <!-- Prediction -->
+    {% if result %}
+    <div class="result {% if result == 'Phishing URL' %}phishing{% else %}legitimate{% endif %}">
+        <h2>{{ result }}</h2>
+        <p class="confidence">
+            Model Confidence: {{ confidence }}%
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Scan History -->
+    <section class="history">
+        <h2>Recent Scan History</h2>
+
+        {% if history %}
+        <table>
+            <tr>
+                <th>Website URL</th>
+                <th>Prediction</th>
+                <th>Confidence</th>
+<th>Scan Time</th>
+            </tr>
+
+            {% for item in history|reverse %}
+            <tr>
+                <td>{{ item.url }}</td>
+                <td>{{ item.result }}</td>
+                <td>{{ item.confidence }}%</td>
+<td>{{ item.scan_time }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <a href="/clear">
+            <a href="/download">
+    <button type="button">
+        Download Scan Report
+    </button>
+</a>
+
+<a href="/clear">
+    <button class="clear-btn" type="button">
+        Clear History
+    </button>
+</a>
+           
+        </a>
+
+        {% else %}
+        <p class="empty">No URLs scanned yet. Start your first scan!</p>
+        {% endif %}
+    </section>
+
+    <footer>
+        PhishGuard AI | Machine Learning Based Cybersecurity Project
+        <br>
+        Experimental predictions may be incorrect. Always verify websites independently.
+    </footer>
+
+</div>
+
+</body>
+</html>
